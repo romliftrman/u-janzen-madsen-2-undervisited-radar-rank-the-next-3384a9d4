@@ -86,7 +86,11 @@ function features(g: any, week: number): number[] {
 }
 
 function main(): void {
-  const inFile = process.argv[2] ?? path.join("/input", fs.readdirSync("/input").find((f) => f.endsWith(".in"))!);
+  // The grader mounts the case at /input and reads /output; the local
+  // process driver stands those mounts in through env vars instead.
+  const inDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  const inFile = process.argv[2] ?? path.join(inDir, fs.readdirSync(inDir).find((f) => f.endsWith(".in"))!);
   const snap = JSON.parse(fs.readFileSync(inFile, "utf8"));
   const games: any[] = snap.games;
 
@@ -126,7 +130,7 @@ function main(): void {
   }
 
   const id = path.basename(inFile).replace(/\.in$/, "");
-  const outFile = process.argv[3] ?? path.join("/output", id + ".out");
+  const outFile = process.argv[3] ?? path.join(outDir, id + ".out");
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, JSON.stringify({ ranked }) + "\n");
 }
